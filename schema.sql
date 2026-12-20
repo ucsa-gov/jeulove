@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS teams (id TEXT PRIMARY KEY, name TEXT NOT NULL, code TEXT UNIQUE NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS members (token TEXT PRIMARY KEY, team_id TEXT NOT NULL REFERENCES teams(id), name TEXT NOT NULL, UNIQUE(team_id,name));
+CREATE TABLE IF NOT EXISTS riddles (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, question TEXT NOT NULL, answer TEXT NOT NULL, hint TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT 'text', position INTEGER NOT NULL, points INTEGER NOT NULL DEFAULT 10);
+CREATE TABLE IF NOT EXISTS progress (team_id TEXT NOT NULL, riddle_id INTEGER NOT NULL, PRIMARY KEY(team_id,riddle_id));
+CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, team_id TEXT NOT NULL, riddle_id INTEGER NOT NULL, object_key TEXT NOT NULL, caption TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+INSERT OR IGNORE INTO settings VALUES ('active','1');
+INSERT INTO riddles(title,question,answer,hint,kind,position,points) SELECT 'Le premier secret','Je suis un mot de quatre lettres, on me donne et on me reçoit. Que suis-je ?','love','Le mot anglais pour amour.','text',1,10 WHERE NOT EXISTS (SELECT 1 FROM riddles);
+INSERT INTO riddles(title,question,answer,hint,kind,position,points) SELECT 'Un souvenir à deux','Prenez une photo ensemble devant un lieu qui compte pour vous.','','Choisissez un endroit qui raconte votre histoire.','photo',2,20 WHERE NOT EXISTS (SELECT 1 FROM riddles WHERE position=2);
+INSERT INTO riddles(title,question,answer,hint,kind,position,points) SELECT 'Le cœur du mystère','Plus je sèche, plus je deviens mouillée. Qui suis-je ?','serviette','On me trouve dans la salle de bain.','text',3,10 WHERE NOT EXISTS (SELECT 1 FROM riddles WHERE position=3);
